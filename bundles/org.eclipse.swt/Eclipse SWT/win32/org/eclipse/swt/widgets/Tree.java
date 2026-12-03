@@ -7950,7 +7950,7 @@ LRESULT wmNotifyHeader (NMHDR hdr, long wParam, long lParam) {
 						}
 
 						if (columns[i].text != null) {
-							int flags = OS.DT_NOPREFIX | OS.DT_SINGLELINE | OS.DT_VCENTER;
+							int flags = OS.DT_NOPREFIX | OS.DT_SINGLELINE | OS.DT_VCENTER | OS.DT_END_ELLIPSIS;
 							if ((columns[i].style & SWT.CENTER) != 0) flags |= OS.DT_CENTER;
 							if ((columns[i].style & SWT.RIGHT) != 0) flags |= OS.DT_RIGHT;
 							char [] buffer = columns[i].text.toCharArray ();
@@ -7959,7 +7959,7 @@ LRESULT wmNotifyHeader (NMHDR hdr, long wParam, long lParam) {
 							RECT textRect = new RECT();
 							textRect.left = x;
 							textRect.top = rects[i].top;
-							textRect.right = rects[i].right;
+							textRect.right = rects[i].right - (x - rects[i].left);
 							textRect.bottom = rects[i].bottom;
 							OS.DrawText (nmcd.hdc, buffer, buffer.length, textRect, flags);
 						}
