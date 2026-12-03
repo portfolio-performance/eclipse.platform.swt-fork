@@ -364,6 +364,7 @@ public class OS extends C {
 	public static final int DT_CALCRECT = 0x400;
 	public static final int DT_CENTER = 0x1;
 	public static final int DT_EDITCONTROL = 0x2000;
+	public static final int DT_END_ELLIPSIS = 0x8000;
 	public static final int DT_EXPANDTABS = 0x40;
 	public static final int DT_ENDELLIPSIS = 32768;
 	public static final int DT_HIDEPREFIX = 0x100000;
