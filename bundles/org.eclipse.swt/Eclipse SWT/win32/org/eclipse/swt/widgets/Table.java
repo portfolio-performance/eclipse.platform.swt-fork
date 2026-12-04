@@ -617,6 +617,7 @@ long callWindowProc (long hwnd, int msg, long wParam, long lParam, boolean force
 		case OS.WM_WINDOWPOSCHANGED:
 			if (redraw) {
 				OS.SendMessage (handle, OS.LVM_SETBKCOLOR, 0, OS.CLR_NONE);
+				clearSelectedColumn ();
 				OS.DefWindowProc (handle, OS.WM_SETREDRAW, 1, 0);
 				OS.InvalidateRect (handle, null, true);
 				long hwndHeader = OS.SendMessage (handle, OS.LVM_GETHEADER, 0, 0);
@@ -4175,6 +4176,22 @@ public void setColumnOrder (int [] order) {
 	}
 }
 
+/*
+* Feature in Windows.  When LVM_SETBKCOLOR is used with CLR_NONE
+* and LVM_SETSELECTEDCOLUMN is used to select a column, Windows
+* fills the column with the selection color, drawing on top of
+* any custom drawing (see setBackgroundTransparent()).  While
+* redraw is turned off, the background of a custom drawn table
+* is temporarily opaque, so setting the sort column selects the
+* column.  The fix is to clear the selected column whenever
+* CLR_NONE is restored.
+*/
+void clearSelectedColumn () {
+	if ((int)OS.SendMessage (handle, OS.LVM_GETSELECTEDCOLUMN, 0, 0) != -1) {
+		OS.SendMessage (handle, OS.LVM_SETSELECTEDCOLUMN, -1, 0);
+	}
+}
+
 void setCustomDraw (boolean customDraw) {
 	if (this.customDraw == customDraw) return;
 	if (!this.customDraw && customDraw && currentItem != null) {
@@ -4205,6 +4222,7 @@ void setDeferResize (boolean defer) {
 			if (hooks (SWT.MeasureItem) || hooks (SWT.EraseItem) || hooks (SWT.PaintItem)) {
 				if (--drawCount == 0 /*&& OS.IsWindowVisible (handle)*/) {
 					OS.SendMessage (handle, OS.LVM_SETBKCOLOR, 0, OS.CLR_NONE);
+					clearSelectedColumn ();
 					OS.DefWindowProc (handle, OS.WM_SETREDRAW, 1, 0);
 					int flags = OS.RDW_ERASE | OS.RDW_FRAME | OS.RDW_INVALIDATE | OS.RDW_ALLCHILDREN;
 					OS.RedrawWindow (handle, null, 0, flags);
@@ -6198,6 +6216,7 @@ LRESULT WM_SETREDRAW (long wParam, long lParam) {
 		if ((int)OS.SendMessage (handle, OS.LVM_GETBKCOLOR, 0, 0) != OS.CLR_NONE) {
 			if (hooks (SWT.MeasureItem) || hooks (SWT.EraseItem) || hooks (SWT.PaintItem)) {
 				OS.SendMessage (handle, OS.LVM_SETBKCOLOR, 0, OS.CLR_NONE);
+				clearSelectedColumn ();
 			}
 		}
 	}
