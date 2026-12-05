@@ -32,7 +32,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-/** Pins how a Table paints an unfocused selection in the dark theme. */
+/**
+ * Pins how a Table paints an unfocused selection in the dark theme and when
+ * it selects its sort column natively.
+ */
 @ExtendWith(PlatformSpecificExecutionExtension.class)
 class TableWin32Tests {
 
@@ -133,10 +136,62 @@ class TableWin32Tests {
 		assertTrue(y >= table.getHeaderHeight(), "First row at y=" + y + " is behind the header of height " + table.getHeaderHeight());
 	}
 
+	@Test
+	public void test_customDrawSortColumnSetWithRedrawOffSelectsNoNativeColumn() {
+		openSortableTable(true);
+		table.setRedraw(false);
+		// redraw off swaps CLR_NONE for an opaque background
+		assertNotEquals(OS.CLR_NONE, (int) OS.SendMessage(table.handle, OS.LVM_GETBKCOLOR, 0, 0));
+		table.setSortColumn(table.getColumn(2));
+		table.setSortDirection(SWT.UP);
+		table.setRedraw(true);
+		assertEquals(-1, selectedColumn());
+	}
+
+	@Test
+	public void test_customDrawSortColumnSetWithRedrawOnSelectsNoNativeColumn() {
+		openSortableTable(true);
+		table.setSortColumn(table.getColumn(1));
+		table.setSortDirection(SWT.UP);
+		assertEquals(-1, selectedColumn());
+	}
+
+	@Test
+	public void test_opaqueSortColumnSetWithRedrawOffSelectsNativeColumn() {
+		openSortableTable(false);
+		table.setRedraw(false);
+		table.setSortColumn(table.getColumn(2));
+		table.setSortDirection(SWT.UP);
+		table.setRedraw(true);
+		assertEquals(2, selectedColumn());
+	}
+
 	private void processEvents() {
 		while (display.readAndDispatch()) {
 			// process all pending events
 		}
+	}
+
+	private void openSortableTable(boolean customDraw) {
+		table = new Table(shell, SWT.FULL_SELECTION);
+		table.setBounds(0, 30, 3 * COLUMN_WIDTH, 150);
+		table.setHeaderVisible(true);
+		if (customDraw) {
+			table.addListener(SWT.EraseItem, e -> {});
+		}
+		for (int i = 0; i < 3; i++) {
+			new TableColumn(table, SWT.NONE).setWidth(COLUMN_WIDTH);
+		}
+		for (int i = 0; i < 3; i++) {
+			new TableItem(table, SWT.NONE).setText("item " + i);
+		}
+		shell.setSize(4 * COLUMN_WIDTH, 250);
+		shell.open();
+		processEvents();
+	}
+
+	private int selectedColumn() {
+		return (int) OS.SendMessage(table.handle, OS.LVM_GETSELECTEDCOLUMN, 0, 0);
 	}
 
 	private void openTable(int style) {
