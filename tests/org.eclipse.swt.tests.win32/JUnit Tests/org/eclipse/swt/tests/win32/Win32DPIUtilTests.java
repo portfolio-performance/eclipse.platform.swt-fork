@@ -17,6 +17,7 @@ package org.eclipse.swt.tests.win32;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.swt.graphics.Device;
 import org.eclipse.swt.graphics.Point;
@@ -254,6 +255,21 @@ public class Win32DPIUtilTests {
 				Point scaleUp = Win32DPIUtils.pointToPixelAsSize(scaleDown, zoom);
 				assertEquals(pt.x, scaleUp.x);
 				assertEquals(pt.y, scaleUp.y);
+			}
+		}
+	}
+
+	@Test
+	public void roundUpToFullPointKeepsSize() {
+		assertEquals(91, Win32DPIUtils.roundUpToFullPoint(90, 175));
+
+		int[] zooms = new int[] {100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 375, 400};
+		for (int zoom : zooms) {
+			for (int i = 0; i <= 10000; i++) {
+				int rounded = Win32DPIUtils.roundUpToFullPoint(i, zoom);
+				assertTrue(rounded >= i && rounded - i <= Math.ceil(zoom / 100f));
+				int points = Win32DPIUtils.pixelToPoint((Device) null, rounded, zoom);
+				assertEquals(rounded, Win32DPIUtils.pointToPixel((Device) null, points, zoom));
 			}
 		}
 	}

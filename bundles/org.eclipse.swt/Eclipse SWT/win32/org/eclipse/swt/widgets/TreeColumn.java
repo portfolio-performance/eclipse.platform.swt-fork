@@ -386,7 +386,8 @@ public void pack () {
 	if (newFont != 0) OS.SelectObject (hDC, oldFont);
 	OS.ReleaseDC (hwnd, hDC);
 	int gridWidth = parent.linesVisible ? parent.getGridLineWidthInPixels() : 0;
-	setWidthInPixels (Math.max (headerWidth, columnWidth + gridWidth));
+	// Layouts read and set the width in points, which must not clip the text
+	setWidthInPixels (Win32DPIUtils.roundUpToFullPoint (Math.max (headerWidth, columnWidth + gridWidth), getAutoscalingZoom ()));
 }
 
 @Override

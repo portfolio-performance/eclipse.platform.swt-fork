@@ -265,6 +265,16 @@ public class Win32DPIUtils {
 		return DPIUtil.pointToPixel (size, zoom);
 	}
 
+	/**
+	 * Rounds a size in pixels up to the next size that represents a full point, so
+	 * that converting it to points and back does not make it smaller.
+	 */
+	public static int roundUpToFullPoint(int size, int zoom) {
+		if (zoom == 100 || size == SWT.DEFAULT) return size;
+		int points = (int) Math.ceil(size / DPIUtil.getScalingFactor(zoom));
+		return DPIUtil.pointToPixel(points, zoom);
+	}
+
 	public static float pointToPixel(float size, int zoom) {
 		if (zoom == 100 || size == SWT.DEFAULT) return size;
 		float scaleFactor = DPIUtil.getScalingFactor(zoom);
