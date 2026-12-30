@@ -6821,7 +6821,7 @@ LRESULT wmNotifyHeader (NMHDR hdr, long wParam, long lParam) {
 			}
 			ignoreColumnMove = true;
 			if (hdr.code == OS.HDN_DIVIDERDBLCLICK) {
-				if (column != null && hooks (SWT.MeasureItem)) {
+				if (column != null) {
 					column.pack ();
 					return LRESULT.ONE;
 				}

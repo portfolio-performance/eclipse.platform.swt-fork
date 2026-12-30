@@ -436,6 +436,8 @@ public void pack () {
 		}
 		if (newFont != 0) OS.SelectObject (hDC, oldFont);
 		OS.ReleaseDC (hwnd, hDC);
+		// The measured bounds are rounded to points and can be too small for text and image
+		columnWidth = Math.max (columnWidth, calcAutoWidth (index, false));
 	} else {
 		columnWidth = calcAutoWidth (index, false);
 		if (index == 0) {
@@ -474,6 +476,8 @@ public void pack () {
 		}
 	}
 
+	// Layouts read and set the width in points, which must not clip the text
+	columnWidth = Win32DPIUtils.roundUpToFullPoint (columnWidth, getAutoscalingZoom ());
 	OS.SendMessage (hwnd, OS.LVM_SETCOLUMNWIDTH, index, columnWidth);
 
 	parent.ignoreColumnResize = false;
